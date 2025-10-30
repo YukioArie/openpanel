@@ -118,4 +118,4 @@ WORKDIR /app/apps/api
 
 EXPOSE 3000
 
-CMD ["pnpm", "start"]
+CMD ["sh", "-c", "echo 'Running migrations...' && CI=true pnpm -r run migrate:deploy && pnpm start"]
