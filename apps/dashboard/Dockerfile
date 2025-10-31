@@ -2,6 +2,8 @@ ARG NODE_VERSION=20.15.1
 
 FROM node:${NODE_VERSION}-slim AS base
 
+ENV NODE_OPTIONS="--max-old-space-size=8192"
+
 # FIX: Bad workaround (https://github.com/nodejs/corepack/issues/612)
 ENV COREPACK_INTEGRITY_KEYS=0
 
@@ -53,6 +55,8 @@ COPY packages/sdks/sdk/package.json packages/sdks/sdk/package.json
 # BUILD
 FROM base AS build
 
+ENV NODE_OPTIONS="--max-old-space-size=8192"
+
 WORKDIR /app
 RUN pnpm install --frozen-lockfile --ignore-scripts
 
@@ -67,10 +71,12 @@ WORKDIR /app/apps/dashboard
 ENV NEXT_PUBLIC_DASHBOARD_URL="__NEXT_PUBLIC_DASHBOARD_URL__"
 ENV NEXT_PUBLIC_API_URL="__NEXT_PUBLIC_API_URL__"
 
-RUN pnpm run build
+RUN NODE_OPTIONS="--max-old-space-size=8192" pnpm run build
 
 # RUNNER
 FROM base AS runner
+
+ENV NODE_OPTIONS="--max-old-space-size=8192"
 
 WORKDIR /app
 
