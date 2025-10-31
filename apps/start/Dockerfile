@@ -2,6 +2,7 @@ ARG NODE_VERSION=22.20.0
 
 FROM node:${NODE_VERSION}-slim AS base
 
+ENV NODE_OPTIONS="--max-old-space-size=8192"
 # FIX: Bad workaround (https://github.com/nodejs/corepack/issues/612)
 ENV COREPACK_INTEGRITY_KEYS=0
 
@@ -59,10 +60,12 @@ COPY packages ./packages
 COPY tooling ./tooling
 
 # Generate Prisma client and build the app
-RUN pnpm --filter start run build
+RUN NODE_OPTIONS="--max-old-space-size=8192" pnpm --filter start run build
 
 # PROD - Install only production dependencies
 FROM base AS prod
+
+ENV NODE_OPTIONS="--max-old-space-size=8192"
 
 ENV npm_config_build_from_source=true
 
@@ -101,6 +104,7 @@ RUN pnpm install --frozen-lockfile --prod && \
 # FINAL - Minimal runtime image
 FROM base AS runner
 
+ENV NODE_OPTIONS="--max-old-space-size=8192"
 ENV NODE_ENV=production
 ENV npm_config_build_from_source=true
 
